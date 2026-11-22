@@ -6,6 +6,7 @@ server/node_modules/
 # Build output
 dist/
 client/dist/
+server/dist/
 
 # Local env files
 .env
@@ -22,3 +23,9 @@ Thumbs.db
 
 # Vite
 *.local
+
+# Local runtime logs
+*.log
+
+# Local verification artifacts
+tmp/

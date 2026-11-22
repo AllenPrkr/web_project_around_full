@@ -1,0 +1,50 @@
+.info-tooltip {
+  min-height: 330px;
+  padding-top: 60px;
+  text-align: center;
+}
+
+.info-tooltip__icon {
+  display: block;
+  margin: 0 auto 32px;
+}
+
+.info-tooltip__message {
+  max-width: 358px;
+  margin: 0 auto;
+  color: #000;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 29px;
+}
+
+@media screen and (max-width: 544px) {
+  .info-tooltip-popup {
+    bottom: 0;
+  }
+
+  .info-tooltip {
+    max-width: 280px;
+    min-height: 308px;
+    padding-top: 50px;
+  }
+
+  .info-tooltip__icon {
+    margin-bottom: 40px;
+  }
+
+  .info-tooltip .popup__close {
+    top: -53px;
+    right: 50%;
+    width: 28px;
+    height: 27px;
+    transform: translateX(50%);
+    background-size: 28px 27px;
+  }
+
+  .info-tooltip__message {
+    max-width: 244px;
+    font-size: 20px;
+    line-height: 24px;
+  }
+}
