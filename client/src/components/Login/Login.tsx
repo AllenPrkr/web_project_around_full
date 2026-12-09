@@ -50,7 +50,7 @@ export default function Login({ onLogin }: LoginProps): React.JSX.Element {
             name="password"
             placeholder="Contraseña"
             autoComplete="current-password"
-            minLength={6}
+            minLength={8}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             required

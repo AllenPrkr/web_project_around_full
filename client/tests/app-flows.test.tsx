@@ -28,6 +28,7 @@ vi.mock('../src/utils/auth', () => ({
 
 const userData: UserData = {
   _id: 'user-1',
+  email: 'ada@example.com',
   name: 'Ada Lovelace',
   about: 'Exploradora',
   avatar: 'https://example.com/avatar.jpg',
@@ -46,10 +47,7 @@ describe('flujos principales de la aplicación', () => {
   beforeEach(() => {
     window.history.replaceState({}, '', '/')
     localStorage.setItem('jwt', 'valid-token')
-    vi.mocked(checkToken).mockResolvedValue({
-      _id: 'auth-user-1',
-      email: 'ada@example.com',
-    })
+    vi.mocked(checkToken).mockResolvedValue(userData)
     vi.mocked(api.getUserInfo).mockResolvedValue(userData)
     vi.mocked(api.getInitialCards).mockResolvedValue([cardData])
   })

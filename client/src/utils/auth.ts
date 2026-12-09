@@ -1,4 +1,6 @@
-const AUTH_BASE_URL = 'https://se-register-api.en.tripleten-services.com/v1'
+import type { UserData } from '../types/types'
+
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 
 export const TOKEN_STORAGE_KEY = 'jwt'
 
@@ -7,21 +9,8 @@ export type Credentials = {
   password: string
 }
 
-export type AuthUser = {
-  _id: string
-  email: string
-}
-
-type SignUpResponse = {
-  data: AuthUser
-}
-
-type SignInResponse = {
+type SignInResponse = UserData & {
   token: string
-}
-
-type UserResponse = {
-  data: AuthUser
 }
 
 type ApiError = {
@@ -29,7 +18,7 @@ type ApiError = {
 }
 
 async function request<T>(endpoint: string, options: RequestInit): Promise<T> {
-  const response = await fetch(`${AUTH_BASE_URL}${endpoint}`, options)
+  const response = await fetch(`${API_URL}${endpoint}`, options)
 
   if (response.ok) {
     return (await response.json()) as T
@@ -47,34 +36,28 @@ async function request<T>(endpoint: string, options: RequestInit): Promise<T> {
   throw new Error(message)
 }
 
-export async function register(credentials: Credentials): Promise<AuthUser> {
-  const response = await request<SignUpResponse>('/signup', {
+export async function register(credentials: Credentials): Promise<UserData> {
+  return await request<UserData>('/signup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(credentials),
   })
-
-  return response.data
 }
 
-export async function authorize(credentials: Credentials): Promise<string> {
-  const response = await request<SignInResponse>('/signin', {
+export async function authorize(credentials: Credentials): Promise<SignInResponse> {
+  return await request<SignInResponse>('/signin', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(credentials),
   })
-
-  return response.token
 }
 
-export async function checkToken(token: string): Promise<AuthUser> {
-  const response = await request<UserResponse>('/users/me', {
+export async function checkToken(token: string): Promise<UserData> {
+  return await request<UserData>('/users/me', {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     },
   })
-
-  return response.data
 }

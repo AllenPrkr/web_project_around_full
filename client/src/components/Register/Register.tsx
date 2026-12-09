@@ -49,7 +49,7 @@ export default function Register({
             name="password"
             placeholder="Contraseña"
             autoComplete="new-password"
-            minLength={6}
+            minLength={8}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             required

@@ -29,6 +29,7 @@ vi.mock('../src/utils/auth', () => ({
 
 const profile = {
   _id: 'user-1',
+  email: 'ada@example.com',
   name: 'Ada Lovelace',
   about: 'Exploradora',
   avatar: 'https://example.com/avatar.jpg',
@@ -54,10 +55,7 @@ describe('autenticación y rutas', () => {
 
   it('restaura una sesión sin pasar por la pantalla de inicio', async () => {
     localStorage.setItem('jwt', 'valid-token')
-    vi.mocked(checkToken).mockResolvedValue({
-      _id: 'auth-user-1',
-      email: 'ada@example.com',
-    })
+    vi.mocked(checkToken).mockResolvedValue(profile)
 
     render(<App />)
 
@@ -75,6 +73,9 @@ describe('autenticación y rutas', () => {
     vi.mocked(register).mockResolvedValue({
       _id: 'auth-user-1',
       email: 'ada@example.com',
+      name: 'Jacques Cousteau',
+      about: 'Explorador',
+      avatar: 'https://example.com/avatar.jpg',
     })
 
     render(<App />)
@@ -97,7 +98,10 @@ describe('autenticación y rutas', () => {
   it('inicia y cierra sesión, guardando y eliminando el token', async () => {
     const user = userEvent.setup()
     window.history.replaceState({}, '', '/signin')
-    vi.mocked(authorize).mockResolvedValue('new-token')
+    vi.mocked(authorize).mockResolvedValue({
+      token: 'new-token',
+      ...profile,
+    })
 
     render(<App />)
     await user.type(screen.getByLabelText('Correo electrónico'), 'ada@example.com')

@@ -5,6 +5,7 @@ import type {
   UserData,
   UserFormData,
 } from '../types/types'
+import { TOKEN_STORAGE_KEY } from './auth'
 
 interface ApiOptions {
   baseUrl: string
@@ -28,11 +29,17 @@ class Api {
     endpoint: string,
     options: RequestInit = {},
   ): Promise<T> {
+    const token = localStorage.getItem(TOKEN_STORAGE_KEY)
     const response = await fetch(`${this.baseUrl}${endpoint}`, {
       ...options,
       headers: {
         ...this.headers,
         ...options.headers,
+        ...(token
+          ? {
+              Authorization: `Bearer ${token}`,
+            }
+          : {}),
       },
     })
 
@@ -106,7 +113,7 @@ class Api {
 }
 
 const api = new Api({
-  baseUrl: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3001',
+  baseUrl: import.meta.env.VITE_API_URL ?? 'http://localhost:3001',
   headers: {
     'Content-Type': 'application/json',
   },

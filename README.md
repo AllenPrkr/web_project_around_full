@@ -1,26 +1,30 @@
-# Alrededor de los EE. UU. - aplicación full stack
+# Alrededor de los EE. UU.
 
-Aplicación web full stack para crear una galería personal de lugares. Incluye registro e inicio de sesión, restauración de sesión mediante JWT, edición del perfil y del avatar, creación y eliminación de tarjetas, y la posibilidad de dar o quitar “Me gusta”.
+Aplicacion full stack para crear una galeria personal de lugares de Estados
+Unidos. Incluye registro, inicio de sesion con JWT, restauracion de sesion,
+edicion del perfil y avatar, tarjetas privadas por usuario y likes.
 
 ## Estructura
 
-- `client/`: aplicación React con TypeScript y Vite.
-- `server/`: API REST creada con Express, TypeScript y MongoDB/Mongoose.
-- `package.json`: comandos para instalar y ejecutar ambas partes desde la raíz.
+- `client/`: aplicacion React con TypeScript, Vite y React Router.
+- `server/`: API REST con Express, TypeScript, MongoDB y Mongoose.
 
-## Tecnologías y técnicas
+## Tecnologias y tecnicas
 
-- React, React Router y Context API.
-- TypeScript, Vite, CSS con metodología BEM y diseño adaptable.
-- Express, MongoDB, Mongoose y CORS.
-- Autenticación temporal con la API de TripleTen y persistencia del token en `localStorage`.
-- Rutas protegidas y redirecciones según el estado de autenticación.
-- Formularios controlados, validación, estados de carga y mensajes accesibles.
+- React, Context API y rutas protegidas.
+- Express, Mongoose y validacion de esquemas.
+- JWT, bcryptjs, CORS y limitacion de peticiones.
+- Variables de entorno para la configuracion local y de produccion.
 - Pruebas con Vitest, Testing Library y Supertest.
 
-## Ejecución local
+## Ejecucion local
 
-Requisitos: Node.js, npm y MongoDB en ejecución.
+Requisitos: Node.js, npm y MongoDB en ejecucion.
+
+1. Copia `server/.env.example` como `server/.env` y define una clave
+   `JWT_SECRET` segura.
+2. Copia `client/.env.example` como `client/.env`.
+3. Instala las dependencias:
 
 ```bash
 npm run install:all
@@ -33,9 +37,30 @@ npm run dev:server
 npm run dev:client
 ```
 
-El cliente se abre en `http://localhost:3000` y la API escucha en `http://localhost:3001`.
+El cliente se abre en `http://localhost:3000` y la API en
+`http://localhost:3001`.
 
-## Verificación
+## API
+
+- `POST /signup` y `POST /signin` son las rutas publicas de autenticacion.
+- `GET /health` devuelve el estado del servicio sin requerir autenticacion.
+- El resto de rutas requiere `Authorization: Bearer <token>`.
+- Cada usuario solo consulta sus tarjetas y solo puede modificar sus propios
+  perfiles y tarjetas.
+
+## Despliegues
+
+Configura dos proyectos de Vercel desde este repositorio:
+
+- Front end: Root Directory `client`.
+- API: Root Directory `server`.
+
+URLs publicas:
+
+- Front end: pendiente de configurar en Vercel.
+- API: pendiente de configurar en Vercel.
+
+## Verificacion
 
 ```bash
 npm run build --prefix client

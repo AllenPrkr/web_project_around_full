@@ -49,8 +49,8 @@ const CLOSED_TOOLTIP: TooltipState = {
   message: '',
 }
 
-async function getInitialData(): Promise<[UserData, CardData[]]> {
-  return await Promise.all([api.getUserInfo(), api.getInitialCards()])
+async function getInitialData(): Promise<CardData[]> {
+  return await api.getInitialCards()
 }
 
 function AppContent(): React.JSX.Element {
@@ -64,7 +64,6 @@ function AppContent(): React.JSX.Element {
   const [isInitialLoading, setIsInitialLoading] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [loggedIn, setLoggedIn] = useState(false)
-  const [authEmail, setAuthEmail] = useState('')
   const [isAuthChecking, setIsAuthChecking] = useState(initialToken !== null)
   const [tooltip, setTooltip] = useState<TooltipState>(CLOSED_TOOLTIP)
 
@@ -73,8 +72,7 @@ function AppContent(): React.JSX.Element {
     setFeedback(null)
 
     try {
-      const [userData, initialCards] = await getInitialData()
-      setCurrentUser(userData)
+      const initialCards = await getInitialData()
       setCards(initialCards)
     } catch (error) {
       setFeedback({
@@ -97,12 +95,14 @@ function AppContent(): React.JSX.Element {
     void checkToken(initialToken)
       .then((user) => {
         if (ignoreResponse) return
-        setAuthEmail(user.email)
+        setCurrentUser(user)
         setLoggedIn(true)
         void loadInitialData()
       })
       .catch(() => {
         localStorage.removeItem(TOKEN_STORAGE_KEY)
+        setCurrentUser(null)
+        setLoggedIn(false)
       })
       .finally(() => {
         if (!ignoreResponse) setIsAuthChecking(false)
@@ -145,9 +145,9 @@ function AppContent(): React.JSX.Element {
 
   const handleLogin = async (credentials: Credentials): Promise<void> => {
     try {
-      const token = await authorize(credentials)
-      localStorage.setItem(TOKEN_STORAGE_KEY, token)
-      setAuthEmail(credentials.email)
+      const authResponse = await authorize(credentials)
+      localStorage.setItem(TOKEN_STORAGE_KEY, authResponse.token)
+      setCurrentUser(authResponse)
       setLoggedIn(true)
       void loadInitialData()
       navigate('/', { replace: true })
@@ -163,7 +163,6 @@ function AppContent(): React.JSX.Element {
   const handleSignOut = (): void => {
     localStorage.removeItem(TOKEN_STORAGE_KEY)
     setLoggedIn(false)
-    setAuthEmail('')
     setCurrentUser(null)
     setCards([])
     setPopup(null)
@@ -278,7 +277,11 @@ function AppContent(): React.JSX.Element {
       }}
     >
       <div className="page__content">
-        <Header loggedIn={loggedIn} email={authEmail} onSignOut={handleSignOut} />
+        <Header
+          loggedIn={loggedIn}
+          email={currentUser?.email ?? ''}
+          onSignOut={handleSignOut}
+        />
         {feedback && loggedIn && (
           <div
             className={`app-feedback app-feedback_type_${feedback.type}`}

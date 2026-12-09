@@ -1,24 +1,50 @@
 import { pathToFileURL } from "node:url";
 import cors from "cors";
 import express from "express";
+import rateLimit from "express-rate-limit";
 import mongoose from "mongoose";
+import { auth } from "./middleware/auth.js";
 import { errorHandler } from "./middleware/error-handler.js";
+import { createUser, login } from "./controllers/users.js";
+import {
+  CLIENT_ORIGIN,
+  DATABASE_URL,
+  PORT,
+  requireConfiguration,
+} from "./config.js";
 import router from "./routes/index.js";
 
-export const PORT = 3001;
-export const DATABASE_URL = "mongodb://127.0.0.1:27017/aroundb";
+export { PORT, DATABASE_URL };
 export const app = express();
 
+app.set("trust proxy", 1);
 app.use(express.json());
-app.use(cors({ origin: "http://localhost:3000" }));
+app.use(cors({ origin: CLIENT_ORIGIN || false }));
 
-app.use((req, _res, next) => {
-  req.user = {
-    _id: "5d8b8592978f8bd833ca8133",
-  };
-  next();
+const signupLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { message: "Demasiados intentos de registro" },
 });
 
+const signinLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { message: "Demasiados intentos de inicio de sesión" },
+});
+
+app.get("/health", (_req, res) => {
+  res.status(200).send({ status: "ok" });
+});
+
+app.post("/signup", signupLimiter, createUser);
+app.post("/signin", signinLimiter, login);
+
+app.use(auth);
 app.use(router);
 
 app.use((_req, _res, next) => {
@@ -32,9 +58,10 @@ app.use((_req, _res, next) => {
 app.use(errorHandler);
 
 const startServer = async (): Promise<void> => {
-  await mongoose.connect(DATABASE_URL);
+  requireConfiguration();
+  await mongoose.connect(DATABASE_URL, { maxPoolSize: 10 });
   app.listen(PORT, () => {
-    console.warn(`Servidor escuchando en http://localhost:${PORT}`);
+    console.warn(`Servidor escuchando en el puerto ${PORT}`);
   });
 };
 
