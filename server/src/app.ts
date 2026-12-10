@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 import cors from "cors";
 import express from "express";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import mongoose from "mongoose";
 import { auth } from "./middleware/auth.js";
 import { errorHandler } from "./middleware/error-handler.js";
