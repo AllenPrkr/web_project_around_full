@@ -39,7 +39,7 @@ const userSchema = new Schema<UserDocument>({
     type: String,
     required: true,
     default:
-      "https://practicum-content.s3.us-west-1.amazonaws.com/content/web_code/around_us/avatar.jpg",
+      "https://practicum-content.s3.us-west-1.amazonaws.com/web-lat/avatar.jpg",
     validate: {
       validator: (value: string) => URL_PATTERN.test(value),
       message: "El avatar debe ser una URL válida",

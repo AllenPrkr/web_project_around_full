@@ -73,6 +73,8 @@ describe("API de Around the U.S.", () => {
       email: "ada@example.com",
       name: "Jacques Cousteau",
       about: "Explorador",
+      avatar:
+        "https://practicum-content.s3.us-west-1.amazonaws.com/web-lat/avatar.jpg",
     });
     expect(response.body).not.toHaveProperty("password");
   });
