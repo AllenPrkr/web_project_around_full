@@ -57,8 +57,8 @@ Configura dos proyectos de Vercel desde este repositorio:
 
 URLs publicas:
 
-- Front end: pendiente de configurar en Vercel.
-- API: pendiente de configurar en Vercel.
+- Front end: [https://web-project-around-full-client-lilac.vercel.app](https://web-project-around-full-client-lilac.vercel.app)
+- API: [https://web-project-around-full-api-six.vercel.app](https://web-project-around-full-api-six.vercel.app)
 
 ## Verificacion
 
