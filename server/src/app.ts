@@ -16,6 +16,7 @@ import router from "./routes/index.js";
 
 export { PORT, DATABASE_URL };
 export const app = express();
+export default app;
 
 app.set("trust proxy", 1);
 app.use(express.json());
