@@ -42,6 +42,37 @@ app.get("/health", (_req, res) => {
   res.status(200).send({ status: "ok" });
 });
 
+let databaseConnection: Promise<typeof mongoose> | null = null;
+
+const connectToDatabase = async (): Promise<void> => {
+  if (mongoose.connection.readyState === 1) {
+    return;
+  }
+
+  if (!databaseConnection) {
+    requireConfiguration();
+    databaseConnection = mongoose.connect(DATABASE_URL, { maxPoolSize: 10 });
+  }
+
+  try {
+    await databaseConnection;
+  } catch (error) {
+    databaseConnection = null;
+    throw error;
+  }
+};
+
+if (process.env.VERCEL === "1") {
+  app.use(async (_req, _res, next) => {
+    try {
+      await connectToDatabase();
+      next();
+    } catch (error) {
+      next(error);
+    }
+  });
+}
+
 app.post("/signup", signupLimiter, createUser);
 app.post("/signin", signinLimiter, login);
 
